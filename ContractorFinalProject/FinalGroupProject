@@ -1,21 +1,14 @@
+
 using System;
 
-// Base class for a contractor.
-// Stores information that is shared by every contractor subtype.
+// MEMBER 1: Base Contractor class.
 public class Contractor
 {
-    // The contractor's display name.
     private string contractorName;
-
-    // The contractor's identification or employee number.
     private string contractorNumber;
-
-    // The date the contractor began working.
     private DateTime contractorStartDate;
 
     // Default constructor.
-    // Creates a contractor with blank text fields and today's date.
-    // It is useful when data is assigned later through setter methods.
     public Contractor()
     {
         contractorName = "";
@@ -24,7 +17,6 @@ public class Contractor
     }
 
     // Parameterized constructor.
-    // Initializes all base contractor fields at the moment of creation.
     public Contractor(string name, string number, DateTime startDate)
     {
         contractorName = name;
@@ -32,65 +24,50 @@ public class Contractor
         contractorStartDate = startDate;
     }
 
-    // Returns the stored contractor name.
     public string GetContractorName()
     {
         return contractorName;
     }
 
-    // Updates the contractor name.
     public void SetContractorName(string name)
     {
         contractorName = name;
     }
 
-    // Returns the contractor number.
     public string GetContractorNumber()
     {
         return contractorNumber;
     }
 
-    // Updates the contractor number.
     public void SetContractorNumber(string number)
     {
         contractorNumber = number;
     }
 
-    // Returns the contractor's start date.
     public DateTime GetContractorStartDate()
     {
         return contractorStartDate;
     }
 
-    // Updates the contractor's start date.
     public void SetContractorStartDate(DateTime startDate)
     {
         contractorStartDate = startDate;
     }
 }
 
-// Derived class representing a subcontractor.
-// Subcontractor inherits name, number, and start date from Contractor.
-// It additionally stores shift and hourly pay information.
+
+// MEMBER 2: Derived Subcontractor class.
 public class Subcontractor : Contractor
 {
-    // Shift constants prevent the use of arbitrary shift values.
-    // 1 represents the day shift, and 2 represents the night shift.
     public const int DayShift = 1;
     public const int NightShift = 2;
 
-    // Night-shift workers receive a 3% pay differential.
     private const double NightDifferential = 0.03;
 
-    // 1 = day shift; 2 = night shift.
     private int shift;
-
-    // The subcontractor's regular hourly pay rate.
     private double hourlyPayRate;
 
     // Default constructor.
-    // Calls Contractor's default constructor and initializes this
-    // class to day shift with a zero hourly pay rate.
     public Subcontractor() : base()
     {
         shift = DayShift;
@@ -98,8 +75,6 @@ public class Subcontractor : Contractor
     }
 
     // Parameterized constructor.
-    // The first three values are passed to the base Contractor constructor.
-    // SetShift and SetHourlyPayRate perform validation for the extra fields.
     public Subcontractor(
         string name,
         string number,
@@ -112,15 +87,11 @@ public class Subcontractor : Contractor
         SetHourlyPayRate(hourlyPayRate);
     }
 
-    // Returns the shift code assigned to this subcontractor.
     public int GetShift()
     {
         return shift;
     }
 
-    // Validates and changes the shift.
-    // Only DayShift (1) or NightShift (2) is accepted.
-    // An ArgumentException is thrown for any other value.
     public void SetShift(int newShift)
     {
         if (newShift != DayShift && newShift != NightShift)
@@ -133,14 +104,11 @@ public class Subcontractor : Contractor
         shift = newShift;
     }
 
-    // Returns the subcontractor's regular hourly pay rate.
     public double GetHourlyPayRate()
     {
         return hourlyPayRate;
     }
 
-    // Validates and changes the hourly pay rate.
-    // Negative pay rates are invalid.
     public void SetHourlyPayRate(double newRate)
     {
         if (newRate < 0)
@@ -153,11 +121,7 @@ public class Subcontractor : Contractor
         hourlyPayRate = newRate;
     }
 
-    // Calculates the subcontractor's pay for the hours worked.
-    // Formula: hours worked × hourly rate.
-    // Night-shift workers also receive a 3% shift differential:
-    // regular pay × 1.03.
-    // Hours worked cannot be negative.
+    // Calculates pay, including the 3% night shift differential.
     public float CalculatePay(double hoursWorked)
     {
         if (hoursWorked < 0)
@@ -174,8 +138,76 @@ public class Subcontractor : Contractor
             pay *= 1.0 + NightDifferential;
         }
 
-        // The result is converted from double to float because
-        // the assignment requires CalculatePay to return a float.
         return (float)pay;
+    }
+}
+
+
+// MEMBER 3: Main Program Logic and Control Structures.
+class Program
+{
+    static void Main(string[] args)
+    {
+        string answer = "yes";
+
+        // Loop allows the user to enter multiple subcontractors.
+        while (answer.ToLower() == "yes")
+        {
+            Console.WriteLine("Enter Subcontractor Information");
+
+            // Get contractor name.
+            Console.Write("Enter contractor name: ");
+            string name = Console.ReadLine();
+
+            // Get contractor number.
+            Console.Write("Enter contractor number: ");
+            string number = Console.ReadLine();
+
+            // Get contractor start date.
+            Console.Write("Enter contractor start date (MM/DD/YYYY): ");
+            DateTime startDate = DateTime.Parse(Console.ReadLine());
+
+            // Get shift.
+            Console.Write("Enter shift (1 = Day, 2 = Night): ");
+            int shift = int.Parse(Console.ReadLine());
+
+            // Get hourly pay rate.
+            Console.Write("Enter hourly pay rate: ");
+            double hourlyRate = double.Parse(Console.ReadLine());
+
+            // Get hours worked.
+            Console.Write("Enter hours worked: ");
+            double hoursWorked = double.Parse(Console.ReadLine());
+
+            // Create a new Subcontractor object.
+            Subcontractor worker = new Subcontractor(
+                name, number, startDate, shift, hourlyRate);
+
+            // Display subcontractor information.
+            Console.WriteLine("\nSubcontractor Information");
+            Console.WriteLine("Name: " + worker.GetContractorName());
+            Console.WriteLine("Contractor Number: " + worker.GetContractorNumber());
+            Console.WriteLine("Start Date: " +
+                worker.GetContractorStartDate().ToShortDateString());
+
+            Console.WriteLine("Shift: " +
+                (shift == 1 ? "Day" : "Night"));
+
+            Console.WriteLine("Hourly Pay Rate: $" +
+                worker.GetHourlyPayRate().ToString("F2"));
+
+            // Calculate and display total pay.
+            Console.WriteLine("Hours Worked: " + hoursWorked);
+            Console.WriteLine("Total Pay: $" +
+                worker.CalculatePay(hoursWorked).ToString("F2"));
+
+            // Ask if the user wants to enter another subcontractor.
+            Console.Write("\nWould you like to enter another subcontractor? (yes/no): ");
+            answer = Console.ReadLine();
+
+            Console.WriteLine();
+        }
+
+        Console.WriteLine("Program ended. Thank you!");
     }
 }
